@@ -1,0 +1,925 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>PCW Predictions — Mobile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        oklch(0.16 0.012 250);
+    --bg2:       oklch(0.19 0.013 250);
+    --surface:   oklch(0.22 0.014 250);
+    --surface2:  oklch(0.25 0.014 250);
+    --line:      oklch(0.30 0.014 250);
+    --line2:     oklch(0.34 0.014 250);
+    --ink:       oklch(0.98 0.005 250);
+    --ink2:      oklch(0.78 0.012 250);
+    --ink3:      oklch(0.58 0.012 250);
+    --ink4:      oklch(0.42 0.014 250);
+    --green:     oklch(0.82 0.19 148);
+    --red:       oklch(0.70 0.20 25);
+    --violet:    oklch(0.72 0.16 290);
+  }
+  * { box-sizing: border-box; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: oklch(0.10 0.008 250);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 0;
+  }
+  .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-feature-settings: "tnum" 1; }
+  .serif-italic { font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400; }
+
+  /* Device shell */
+  .device {
+    width: 402px;
+    height: 874px;
+    border-radius: 48px;
+    background: #000;
+    padding: 12px;
+    box-shadow: 0 40px 100px -30px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.04) inset;
+    position: relative;
+  }
+  .screen {
+    width: 100%;
+    height: 100%;
+    border-radius: 36px;
+    overflow: hidden;
+    background: var(--bg);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+  .island {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 126px;
+    height: 37px;
+    background: #000;
+    border-radius: 20px;
+    z-index: 60;
+  }
+  .home-bar {
+    position: absolute;
+    bottom: 7px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 134px;
+    height: 5px;
+    background: rgba(255,255,255,0.95);
+    border-radius: 3px;
+    z-index: 60;
+  }
+
+  /* Status bar */
+  .statusbar {
+    height: 54px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 16px 28px 0;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--ink);
+    z-index: 50;
+    position: relative;
+  }
+  .statusbar .icons { display: flex; align-items: center; gap: 5px; }
+
+  .scroll {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .scroll::-webkit-scrollbar { display: none; }
+
+  /* Top bar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    height: 48px;
+    z-index: 40;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    background: oklch(0.16 0.012 250 / 0.82);
+    border-bottom: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 32px 1fr auto;
+    align-items: center;
+    gap: 10px;
+    padding: 0 14px;
+  }
+  .menu-btn {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--ink2);
+  }
+  .topbar .center { text-align: center; }
+  .topbar .eyebrow { font-size: 9.5px; letter-spacing: 0.06em; color: var(--ink3); font-weight: 500; }
+  .topbar .title { font-size: 13px; font-weight: 600; color: var(--ink); margin-top: 1px; }
+  .balance-pill {
+    border-radius: 99px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  /* Hero */
+  .hero { padding: 18px; padding-top: 16px; }
+  .live-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px;
+    border-radius: 99px;
+    background: oklch(0.82 0.19 148 / 0.14);
+    border: 1px solid oklch(0.55 0.16 148 / 0.4);
+    color: oklch(0.92 0.14 148);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+  }
+  .live-dot {
+    width: 6px; height: 6px; border-radius: 99px;
+    background: var(--green);
+    box-shadow: 0 0 0 0 oklch(0.82 0.19 148 / 0.7);
+    animation: pulse-dot 1.8s infinite;
+  }
+  @keyframes pulse-dot {
+    0% { box-shadow: 0 0 0 0 oklch(0.82 0.19 148 / 0.6); }
+    70% { box-shadow: 0 0 0 8px oklch(0.82 0.19 148 / 0); }
+    100% { box-shadow: 0 0 0 0 oklch(0.82 0.19 148 / 0); }
+  }
+  .h1 {
+    margin: 12px 0 0;
+    font-size: 30px;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+  }
+  .h1 em { color: var(--ink3); margin-left: 2px; }
+
+  /* Market tabs */
+  .tabs-wrap { padding: 4px 14px 0; }
+  .tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 12px 0 6px;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex-shrink: 0;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--ink2);
+    display: flex; align-items: center; gap: 8px;
+    cursor: pointer;
+    transition: background 120ms ease, border-color 120ms ease;
+  }
+  .tab.active {
+    background: linear-gradient(180deg, var(--surface2), var(--surface));
+    border-color: var(--line2);
+    color: var(--ink);
+  }
+  .tab .name { font-size: 12px; font-weight: 600; }
+  .tab .change { font-size: 11px; font-weight: 500; }
+  .tab .change.up { color: var(--green); }
+  .tab .change.down { color: var(--red); }
+
+  /* Card */
+  .card {
+    margin: 14px;
+    padding: 14px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, var(--surface), var(--bg2));
+    border: 1px solid var(--line);
+  }
+  .card-eyebrow {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink4);
+    font-weight: 600;
+  }
+
+  /* Chart card */
+  .chart-head {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 8px;
+  }
+  .chart-eyebrow {
+    font-size: 9.5px; letter-spacing: 0.06em; color: var(--ink3);
+    font-weight: 500;
+  }
+  .chart-price {
+    font-size: 28px; font-weight: 600; line-height: 1.1;
+    margin-top: 4px;
+    color: var(--ink);
+  }
+  .change-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 8px; border-radius: 99px;
+    font-size: 11px; font-weight: 500;
+    margin-top: 6px;
+  }
+  .change-badge.up { background: oklch(0.82 0.19 148 / 0.14); color: oklch(0.92 0.14 148); border: 1px solid oklch(0.55 0.16 148 / 0.35); }
+  .change-badge.down { background: oklch(0.70 0.20 25 / 0.16); color: oklch(0.85 0.14 25); border: 1px solid oklch(0.55 0.16 25 / 0.35); }
+  .seg {
+    background: var(--bg2);
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    display: inline-flex;
+    padding: 2px;
+    gap: 1px;
+  }
+  .seg button {
+    background: transparent; border: 0; color: var(--ink3);
+    font-family: inherit; font-size: 10.5px; font-weight: 500;
+    padding: 5px 9px; border-radius: 6px; cursor: pointer;
+  }
+  .seg button.active { background: var(--surface2); color: var(--ink); }
+
+  .svg-chart { display: block; margin-top: 6px; }
+  @keyframes ping {
+    0% { r: 5; opacity: 0.5; }
+    70% { r: 12; opacity: 0; }
+    100% { r: 12; opacity: 0; }
+  }
+  .pulse-ring { animation: ping 2.4s ease-out infinite; transform-origin: center; }
+
+  /* Prediction input */
+  .row-between { display: flex; justify-content: space-between; align-items: center; }
+  .input-pill {
+    margin-top: 10px;
+    padding: 14px;
+    border-radius: 12px;
+    background: var(--bg2);
+    border: 1px solid var(--line2);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .input-pill .dollar { font-size: 22px; color: var(--ink3); font-weight: 500; }
+  .input-pill input {
+    flex: 1;
+    background: transparent; border: 0; outline: 0;
+    color: var(--ink);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 30px;
+    font-weight: 600;
+    width: 100%;
+    padding: 0;
+    min-width: 0;
+  }
+  .pct-badge {
+    flex-shrink: 0;
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 99px;
+  }
+  .pct-badge.up { background: oklch(0.82 0.19 148 / 0.14); color: oklch(0.92 0.14 148); }
+  .pct-badge.down { background: oklch(0.70 0.20 25 / 0.16); color: oklch(0.85 0.14 25); }
+
+  .quick-grid {
+    margin-top: 10px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .quick-btn {
+    background: var(--surface2);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--ink2);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 8px 0;
+    cursor: pointer;
+  }
+  .quick-btn:hover { background: var(--surface); border-color: var(--line2); color: var(--ink); }
+
+  .submit {
+    margin-top: 12px;
+    width: 100%;
+    padding: 15px;
+    border-radius: 12px;
+    border: 0;
+    background: var(--green);
+    color: #06140d;
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: 0 0 0 1px oklch(0.95 0.18 148 / 0.25), 0 8px 24px -6px oklch(0.82 0.19 148 / 0.5);
+  }
+  .submit.locked {
+    background: var(--surface2);
+    color: var(--ink2);
+    box-shadow: none;
+    cursor: default;
+  }
+
+  /* Countdown */
+  .countdown-grid {
+    margin-top: 10px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .cd-cell {
+    padding: 10px;
+    background: var(--bg2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    text-align: center;
+  }
+  .cd-num { font-size: 24px; font-weight: 600; color: var(--ink); line-height: 1.1; }
+  .cd-lbl { font-size: 9px; color: var(--ink4); letter-spacing: 0.16em; margin-top: 4px; text-transform: uppercase; }
+
+  /* Prize pool */
+  .prize-card {
+    margin: 14px;
+    padding: 16px;
+    border-radius: 14px;
+    background: radial-gradient(120% 100% at 0% 0%, oklch(0.32 0.06 148 / 0.55), oklch(0.20 0.013 250) 65%);
+    border: 1px solid oklch(0.45 0.10 148 / 0.5);
+  }
+  .prize-eyebrow { font-size: 10px; color: oklch(0.78 0.05 148); text-transform: uppercase; letter-spacing: 0.12em; font-weight: 600; }
+  .prize-num {
+    margin-top: 8px;
+    font-size: 42px;
+    font-weight: 700;
+    line-height: 1;
+    background: linear-gradient(180deg, oklch(0.98 0.05 148), oklch(0.78 0.19 148));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+  .prize-grid {
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .prize-cell {
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: oklch(0.22 0.014 250 / 0.5);
+    border: 1px solid var(--line);
+  }
+  .prize-cell .lbl { font-size: 9.5px; color: var(--ink3); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+  .prize-cell .val { font-size: 12px; margin-top: 4px; font-weight: 500; }
+  .prize-cell .val.green { color: var(--green); }
+  .prize-cell .val.ink  { color: var(--ink); }
+  .prize-foot { margin-top: 10px; font-size: 11px; color: var(--ink3); }
+
+  /* Rules */
+  .rule-row {
+    display: grid;
+    grid-template-columns: 22px 1fr;
+    gap: 10px;
+    padding: 10px 0;
+    align-items: flex-start;
+  }
+  .rule-row + .rule-row { border-top: 1px solid var(--line); }
+  .rule-num {
+    width: 22px; height: 22px;
+    border-radius: 6px;
+    background: oklch(0.82 0.19 148 / 0.14);
+    border: 1px solid oklch(0.55 0.16 148 / 0.35);
+    color: oklch(0.92 0.14 148);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 10px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .rule-title { font-size: 12px; font-weight: 600; color: var(--ink); }
+  .rule-sub { font-size: 11px; color: var(--ink3); margin-top: 2px; }
+
+  /* Leaderboard */
+  .lb-card {
+    margin: 14px 14px 24px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: linear-gradient(180deg, var(--surface), var(--bg2));
+    border: 1px solid var(--line);
+  }
+  .lb-head {
+    padding: 12px 14px;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    border-bottom: 1px solid var(--line);
+  }
+  .lb-head .ttl { font-size: 13px; font-weight: 600; color: var(--ink); margin-top: 2px; }
+  .lb-link { font-size: 11px; color: var(--ink3); }
+  .lb-row {
+    display: grid;
+    grid-template-columns: 28px 1fr 1fr 60px;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-top: 1px solid var(--line);
+  }
+  .lb-row:first-of-type { border-top: 0; }
+  .lb-row.you { background: oklch(0.82 0.19 148 / 0.06); }
+  .lb-rank { font-size: 10.5px; color: var(--ink3); font-weight: 500; }
+  .lb-rank.top { color: var(--green); font-weight: 600; }
+  .lb-name { display: flex; align-items: center; gap: 8px; }
+  .lb-avatar {
+    width: 20px; height: 20px; border-radius: 99px;
+    background: linear-gradient(135deg, var(--surface2), var(--surface));
+    flex-shrink: 0;
+  }
+  .lb-user { font-size: 11.5px; color: var(--ink2); }
+  .lb-row.you .lb-user { color: var(--green); font-weight: 600; }
+  .lb-pred { font-size: 11.5px; color: var(--ink); }
+  .lb-dist { font-size: 10.5px; color: var(--ink3); text-align: right; }
+</style>
+</head>
+<body>
+<div class="device">
+  <div class="island"></div>
+  <div class="home-bar"></div>
+  <div class="screen">
+    <div class="statusbar">
+      <div class="mono" style="font-family: 'Inter', sans-serif; font-feature-settings:'tnum' 1;">9:41</div>
+      <div class="icons">
+        <!-- signal -->
+        <svg width="17" height="11" viewBox="0 0 17 11" fill="none"><rect x="0" y="7" width="3" height="4" rx="0.5" fill="#fff"/><rect x="4.5" y="5" width="3" height="6" rx="0.5" fill="#fff"/><rect x="9" y="3" width="3" height="8" rx="0.5" fill="#fff"/><rect x="13.5" y="0.5" width="3" height="10.5" rx="0.5" fill="#fff"/></svg>
+        <!-- wifi -->
+        <svg width="15" height="11" viewBox="0 0 15 11" fill="none"><path d="M7.5 11l2.5-2.5a3.54 3.54 0 0 0-5 0L7.5 11z" fill="#fff"/><path d="M2 5.5a8 8 0 0 1 11 0l-1.6 1.6a5.74 5.74 0 0 0-7.8 0L2 5.5z" fill="#fff"/><path d="M0 3.4a11 11 0 0 1 15 0l-1.5 1.5a8.75 8.75 0 0 0-12 0L0 3.4z" fill="#fff"/></svg>
+        <!-- battery -->
+        <svg width="27" height="11" viewBox="0 0 27 11" fill="none"><rect x="0.5" y="0.5" width="22" height="10" rx="2.5" stroke="#fff" stroke-opacity="0.5" fill="none"/><rect x="2" y="2" width="19" height="7" rx="1.2" fill="#fff"/><rect x="23.5" y="3.5" width="2" height="4" rx="1" fill="#fff" fill-opacity="0.5"/></svg>
+      </div>
+    </div>
+    <div id="root" class="scroll"></div>
+  </div>
+</div>
+
+<script
+  crossorigin="anonymous"
+  src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"
+  integrity="sha512-QVs8Lo43F9lSuBykadDb0oSXDL/BbZ588urWVCRwSIoewQv/Ewg1f84mK3U790bZ0FfhFa1YSQUmIhG+pIRKeg=="
+referrerpolicy="no-referrer"></script>
+<script
+  crossorigin="anonymous"
+  src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"
+  integrity="sha512-6a1107rTlA4gYpgHAqbwLAtxmWipBdJFcq8y5S/aTge3Bp+VAklABm2LO+Kg51vOWR9JMZq1Ovjl5tpluNpTeQ=="
+referrerpolicy="no-referrer"></script>
+<script
+  crossorigin="anonymous"
+  src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.25.6/babel.min.js"
+  integrity="sha512-8M1WWEzuftS49rfh63fHz354qx+Pzvp3kcQVVTOxIdFSzjYC3I3vk5zgN0guAook97MQIZTfEdl9pUQTov9V6A=="
+referrerpolicy="no-referrer"></script>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useMemo, useRef } = React;
+
+/* ---------- PRNG ---------- */
+function mulberry32(a) {
+  return function() {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/* ---------- Markets ---------- */
+const MARKETS = [
+  { id: "QQQ",  name: "QQQ",     sub: "Nasdaq-100",  ticker: "QQQ",   last: 482.41,   change: +1.24, vol: 0.0026, drift:  0.00018, seed: 17 },
+  { id: "SPX",  name: "S&P 500", sub: "^GSPC",       ticker: "^GSPC", last: 5482.15,  change: +0.31, vol: 0.0019, drift:  0.00006, seed: 42 },
+  { id: "IXIC", name: "Nasdaq",  sub: "^IXIC",       ticker: "^IXIC", last: 17328.55, change: -0.42, vol: 0.0028, drift: -0.00010, seed: 91 },
+  { id: "DJI",  name: "Dow",     sub: "^DJI",        ticker: "^DJI",  last: 39410.22, change: +0.18, vol: 0.0017, drift:  0.00003, seed: 23 },
+];
+
+/* ---------- Helpers ---------- */
+function fmtMoney(n, dp = 2) {
+  return n.toLocaleString("en-US", { minimumFractionDigits: dp, maximumFractionDigits: dp });
+}
+function fmtPct(n) {
+  const sign = n >= 0 ? "+" : "−";
+  return sign + Math.abs(n).toFixed(2) + "%";
+}
+
+/* Generate seeded series */
+function genSeries(market) {
+  const N = 90;
+  const rand = mulberry32(market.seed);
+  let p = market.last * 0.992;
+  const out = [];
+  for (let i = 0; i < N; i++) {
+    const z = (rand() - 0.5) * 2;
+    p = p * (1 + market.drift + z * market.vol);
+    out.push(p);
+  }
+  // pin last point to current
+  out[N - 1] = market.last;
+  return out;
+}
+
+/* Build a smoothed cubic-bezier path through points */
+function smoothPath(pts) {
+  if (pts.length < 2) return "";
+  const t = 0.2;
+  let d = `M ${pts[0].x} ${pts[0].y}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] || pts[i];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[i + 2] || p2;
+    const c1x = p1.x + (p2.x - p0.x) * t;
+    const c1y = p1.y + (p2.y - p0.y) * t;
+    const c2x = p2.x - (p3.x - p1.x) * t;
+    const c2y = p2.y - (p3.y - p1.y) * t;
+    d += ` C ${c1x} ${c1y}, ${c2x} ${c2y}, ${p2.x} ${p2.y}`;
+  }
+  return d;
+}
+
+/* ---------- Chart ---------- */
+function Chart({ market, prediction }) {
+  const W = 370, H = 170;
+  const PAD = { l: 6, r: 50, t: 8, b: 22 };
+  const series = useMemo(() => genSeries(market), [market.id]);
+
+  const minV = Math.min(...series);
+  const maxV = Math.max(...series);
+  // include prediction in y-domain so it always renders inside
+  const lo0 = Math.min(minV, prediction);
+  const hi0 = Math.max(maxV, prediction);
+  const pad = (hi0 - lo0) * 0.12 || 1;
+  const lo = lo0 - pad;
+  const hi = hi0 + pad;
+
+  const innerW = W - PAD.l - PAD.r;
+  const innerH = H - PAD.t - PAD.b;
+
+  const xAt = (i) => PAD.l + (i / (series.length - 1)) * innerW;
+  const yAt = (v) => PAD.t + (1 - (v - lo) / (hi - lo)) * innerH;
+
+  const pts = series.map((v, i) => ({ x: xAt(i), y: yAt(v) }));
+  const linePath = smoothPath(pts);
+  const areaPath = `${linePath} L ${pts[pts.length - 1].x} ${PAD.t + innerH} L ${pts[0].x} ${PAD.t + innerH} Z`;
+
+  const lastPt = pts[pts.length - 1];
+  const predY = yAt(prediction);
+
+  // grid lines + tick prices
+  const gridYs = [0, 0.5, 1].map((t) => ({
+    y: PAD.t + t * innerH,
+    val: hi - t * (hi - lo),
+  }));
+
+  return (
+    <svg className="svg-chart" width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+      <defs>
+        <linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%"   stopColor="oklch(0.82 0.19 148)" stopOpacity="0.32" />
+          <stop offset="100%" stopColor="oklch(0.82 0.19 148)" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+
+      {/* grid lines */}
+      {gridYs.map((g, i) => (
+        <g key={i}>
+          <line
+            x1={PAD.l} x2={W - PAD.r}
+            y1={g.y} y2={g.y}
+            stroke="var(--line)"
+            strokeDasharray="3 4"
+            strokeWidth="1"
+          />
+          <text
+            x={W - PAD.r + 6} y={g.y + 3}
+            fill="var(--ink3)"
+            fontFamily="JetBrains Mono, monospace"
+            fontSize="9"
+          >
+            {fmtMoney(g.val, g.val > 1000 ? 0 : 2)}
+          </text>
+        </g>
+      ))}
+
+      {/* area + line */}
+      <path d={areaPath} fill="url(#areaFill)" />
+      <path d={linePath} fill="none" stroke="var(--green)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+
+      {/* user prediction line */}
+      <line
+        x1={PAD.l} x2={W - PAD.r}
+        y1={predY} y2={predY}
+        stroke="var(--violet)"
+        strokeDasharray="4 4"
+        strokeWidth="1.5"
+        opacity="0.85"
+      />
+      {/* prediction tag */}
+      <g transform={`translate(${W - PAD.r + 2}, ${predY - 9})`}>
+        <rect width="46" height="18" rx="4" fill="oklch(0.30 0.10 290 / 0.5)" />
+        <text
+          x="23" y="12.5"
+          textAnchor="middle"
+          fill="oklch(0.86 0.12 290)"
+          fontFamily="JetBrains Mono, monospace"
+          fontSize="9.5"
+          fontWeight="600"
+        >
+          {fmtMoney(prediction, prediction > 1000 ? 0 : 2)}
+        </text>
+      </g>
+
+      {/* pulsing last point */}
+      <circle className="pulse-ring" cx={lastPt.x} cy={lastPt.y} r="5" fill="oklch(0.82 0.19 148 / 0.35)" />
+      <circle cx={lastPt.x} cy={lastPt.y} r="3" fill="var(--green)" stroke="var(--bg)" strokeWidth="2" />
+    </svg>
+  );
+}
+
+/* ---------- Countdown ---------- */
+function Countdown() {
+  const target = useRef(Date.now() + (4 * 3600 + 12 * 60 + 38) * 1000);
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  const ms = Math.max(0, target.current - now);
+  const total = Math.floor(ms / 1000);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  const pad = (n) => n.toString().padStart(2, "0");
+  return (
+    <div className="card">
+      <div className="row-between">
+        <span className="card-eyebrow">Predictions close in</span>
+        <span className="mono" style={{ fontSize: 10, color: "var(--ink3)" }}>4:00 PM ET</span>
+      </div>
+      <div className="countdown-grid">
+        <div className="cd-cell"><div className="cd-num mono">{pad(h)}</div><div className="cd-lbl">HRS</div></div>
+        <div className="cd-cell"><div className="cd-num mono">{pad(m)}</div><div className="cd-lbl">MIN</div></div>
+        <div className="cd-cell"><div className="cd-num mono">{pad(s)}</div><div className="cd-lbl">SEC</div></div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Leaderboard ---------- */
+function buildLeaderboard(market, userVal) {
+  const base = [
+    { user: "marcus_t",     pred: market.last * 1.0018 },
+    { user: "rae.codes",    pred: market.last * 0.9985 },
+    { user: "qntfund",      pred: market.last * 1.0033 },
+    { user: "bull_run_22",  pred: market.last * 0.9965 },
+    { user: "vega_sigma",   pred: market.last * 1.0051 },
+    { user: "delta_neutral",pred: market.last * 0.9941 },
+  ];
+  const all = [
+    ...base.map(b => ({ ...b, you: false })),
+    { user: "YOU", pred: userVal, you: true },
+  ];
+  // assume "actual close" lands very close to current last for prototype
+  const target = market.last * 1.0008;
+  all.forEach(r => { r.dist = Math.abs(r.pred - target); });
+  all.sort((a, b) => a.dist - b.dist);
+  return all.slice(0, 5);
+}
+
+/* ---------- Main App ---------- */
+function App() {
+  const [tabId, setTabId] = useState("QQQ");
+  const market = MARKETS.find(m => m.id === tabId);
+  const [val, setVal] = useState(market.last.toFixed(2));
+  const [tf, setTf] = useState("1D");
+  const [submitted, setSubmitted] = useState(false);
+
+  // when tab changes, reset
+  useEffect(() => {
+    setVal(market.last.toFixed(2));
+    setSubmitted(false);
+  }, [tabId]); // eslint-disable-line
+
+  const numVal = parseFloat(val) || 0;
+  const pctVsLast = market.last > 0 ? ((numVal - market.last) / market.last) * 100 : 0;
+  const pctIsUp = pctVsLast >= 0;
+
+  const onQuick = (p) => {
+    const next = market.last * (1 + p / 100);
+    setVal(next.toFixed(2));
+  };
+
+  const leaderboard = useMemo(
+    () => buildLeaderboard(market, numVal),
+    [market.id, numVal]
+  );
+
+  return (
+    <>
+      {/* TOP BAR */}
+      <div className="topbar">
+        <button className="menu-btn" aria-label="Menu">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M2 4h10M2 7h10M2 10h10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+        </button>
+        <div className="center">
+          <div className="eyebrow mono">ROUND #4,218 · LIVE</div>
+          <div className="title">Today's Prediction</div>
+        </div>
+        <div className="balance-pill mono">$248.50</div>
+      </div>
+
+      {/* HERO */}
+      <div className="hero">
+        <div className="live-pill">
+          <span className="live-dot" />
+          Live · Mon Apr 28
+        </div>
+        <h1 className="h1">
+          Today's <em className="serif-italic">Prediction</em>
+        </h1>
+      </div>
+
+      {/* TABS */}
+      <div className="tabs-wrap">
+        <div className="tabs">
+          {MARKETS.map(m => {
+            const up = m.change >= 0;
+            return (
+              <button
+                key={m.id}
+                className={"tab" + (m.id === tabId ? " active" : "")}
+                onClick={() => setTabId(m.id)}
+              >
+                <span className="name">{m.name}</span>
+                <span className={"change mono " + (up ? "up" : "down")}>
+                  {up ? "▲" : "▼"} {Math.abs(m.change).toFixed(2)}%
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* CHART CARD */}
+      <div className="card">
+        <div className="chart-head">
+          <div>
+            <div className="chart-eyebrow mono">{market.ticker} · LIVE</div>
+            <div className="chart-price mono">{fmtMoney(market.last, market.last > 1000 ? 2 : 2)}</div>
+            <div className={"change-badge mono " + (market.change >= 0 ? "up" : "down")}>
+              {market.change >= 0 ? "▲" : "▼"} {Math.abs(market.change).toFixed(2)}%
+            </div>
+          </div>
+          <div className="seg">
+            {["1D","1W","1M"].map(t => (
+              <button key={t} className={t === tf ? "active" : ""} onClick={() => setTf(t)}>{t}</button>
+            ))}
+          </div>
+        </div>
+        <Chart market={market} prediction={numVal || market.last} />
+      </div>
+
+      {/* PREDICTION INPUT */}
+      <div className="card">
+        <div className="row-between">
+          <span className="card-eyebrow">Your predicted closing price</span>
+          <span style={{ fontSize: 10, color: "var(--ink3)" }}>Entry $5.00</span>
+        </div>
+        <div className="input-pill">
+          <span className="dollar mono">$</span>
+          <input
+            type="text"
+            inputMode="decimal"
+            value={val}
+            onChange={e => {
+              const v = e.target.value.replace(/[^0-9.]/g, "");
+              setVal(v);
+              if (submitted) setSubmitted(false);
+            }}
+          />
+          <span className={"pct-badge mono " + (pctIsUp ? "up" : "down")}>
+            {pctIsUp ? "+" : "−"}{Math.abs(pctVsLast).toFixed(2)}%
+          </span>
+        </div>
+        <div className="quick-grid">
+          {[-0.5, -0.2, +0.2, +0.5].map(p => (
+            <button key={p} className="quick-btn mono" onClick={() => onQuick(p)}>
+              {p > 0 ? "+" : ""}{p.toFixed(1)}%
+            </button>
+          ))}
+        </div>
+        <button
+          className={"submit" + (submitted ? " locked" : "")}
+          onClick={() => { if (!submitted) setSubmitted(true); }}
+        >
+          {submitted
+            ? `✓ Locked · $${fmtMoney(numVal, numVal > 1000 ? 2 : 2)}`
+            : "Submit Prediction →"}
+        </button>
+      </div>
+
+      {/* COUNTDOWN */}
+      <Countdown />
+
+      {/* PRIZE POOL */}
+      <div className="prize-card">
+        <div className="prize-eyebrow">Today's prize pool</div>
+        <div className="prize-num mono">$48,920</div>
+        <div className="prize-grid">
+          <div className="prize-cell">
+            <div className="lbl">Winner takes</div>
+            <div className="val green mono">70% · $34,244</div>
+          </div>
+          <div className="prize-cell">
+            <div className="lbl">Top 10 split</div>
+            <div className="val ink mono">30% · $14,676</div>
+          </div>
+        </div>
+        <div className="prize-foot">3,124 players in · avg entry $5.00</div>
+      </div>
+
+      {/* RULES */}
+      <div className="card">
+        <div className="card-eyebrow" style={{ marginBottom: 4 }}>Round rules</div>
+        <div className="rule-row">
+          <div className="rule-num">01</div>
+          <div>
+            <div className="rule-title">1 prediction per day</div>
+            <div className="rule-sub">No edits after submission.</div>
+          </div>
+        </div>
+        <div className="rule-row">
+          <div className="rule-num">02</div>
+          <div>
+            <div className="rule-title">Closest prediction wins</div>
+            <div className="rule-sub">Distance from actual close decides.</div>
+          </div>
+        </div>
+        <div className="rule-row">
+          <div className="rule-num">03</div>
+          <div>
+            <div className="rule-title">Markets close at 4:00 PM ET</div>
+            <div className="rule-sub">NYSE official close.</div>
+          </div>
+        </div>
+      </div>
+
+      {/* LEADERBOARD */}
+      <div className="lb-card">
+        <div className="lb-head">
+          <div>
+            <div className="card-eyebrow">Top predictions</div>
+            <div className="ttl">Closest guesses · {market.ticker}</div>
+          </div>
+          <div className="lb-link">Full →</div>
+        </div>
+        {leaderboard.map((r, i) => {
+          const rank = i + 1;
+          const isTop = rank <= 3;
+          return (
+            <div key={r.user + i} className={"lb-row" + (r.you ? " you" : "")}>
+              <div className={"lb-rank mono" + (isTop ? " top" : "")}>{rank.toString().padStart(2, "0")}</div>
+              <div className="lb-name">
+                <div className="lb-avatar" style={{
+                  background: r.you
+                    ? "linear-gradient(135deg, oklch(0.82 0.19 148 / 0.6), oklch(0.55 0.16 148 / 0.4))"
+                    : `linear-gradient(135deg, oklch(${0.4 + (i*0.08)} 0.06 ${(i*47)%360}), oklch(${0.3 + (i*0.05)} 0.04 ${((i*47)+90)%360}))`
+                }} />
+                <div className="lb-user">{r.user}</div>
+              </div>
+              <div className="lb-pred mono">${fmtMoney(r.pred, r.pred > 1000 ? 2 : 2)}</div>
+              <div className="lb-dist mono">±{fmtMoney(r.dist, r.dist > 100 ? 1 : 2)}</div>
+            </div>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
